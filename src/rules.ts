@@ -65,6 +65,25 @@ export const RULES: Rule[] = [
     pattern: /Math\.random\s*\(/,
   },
   {
+    id: "settimeout-string",
+    description: "setTimeout/setInterval with a string argument behaves like eval",
+    severity: "high",
+    pattern: /\bset(Timeout|Interval)\s*\(\s*['"`]/,
+  },
+  {
+    id: "spawn-shell-true",
+    description: "child_process with shell:true enables shell injection",
+    severity: "high",
+    pattern: /\bspawn(Sync)?\s*\([^)]*shell\s*:\s*true/,
+  },
+  {
+    id: "document-write",
+    description: "document.write() can introduce XSS",
+    severity: "medium",
+    pattern: /\bdocument\.write(ln)?\s*\(/,
+    unless: /DOMPurify|sanitize/i,
+  },
+  {
     id: "sql-concat",
     description: "SQL query built with string concatenation (injection risk)",
     severity: "high",

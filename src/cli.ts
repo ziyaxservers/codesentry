@@ -2,13 +2,14 @@
 import { writeFileSync } from "node:fs";
 import { scan } from "./scanner.js";
 import { toSarif } from "./index.js";
-import type { Severity } from "./rules.js";
+import { SEVERITY_ORDER, type Severity } from "./rules.js";
 
 interface Args {
   target: string;
   format: "text" | "json" | "sarif";
   output?: string;
   minSeverity?: Severity;
+  failOn?: Severity;
   help: boolean;
 }
 
@@ -21,6 +22,7 @@ function parse(argv: string[]): Args {
     else if (arg === "-f" || arg === "--format") a.format = argv[++i] as Args["format"];
     else if (arg === "-o" || arg === "--output") a.output = argv[++i];
     else if (arg === "-s" || arg === "--min-severity") a.minSeverity = argv[++i] as Severity;
+    else if (arg === "--fail-on") a.failOn = argv[++i] as Severity;
     else if (arg.startsWith("-")) {
       console.error(`[!] unknown option ${arg}`);
       process.exit(2);
@@ -47,9 +49,10 @@ Options:
   -f, --format <fmt>       text (default), json, sarif
   -o, --output <file>      write report to a file
   -s, --min-severity <s>   critical | high | medium | low
+      --fail-on <s>        exit 1 only at/above this severity (default: any finding)
   -h, --help               this help
 
-Exit code is 1 when any finding is reported.`);
+Exit code is 1 when any finding is reported (or, with --fail-on, at that severity or worse).`);
 }
 
 function main() {
@@ -90,6 +93,11 @@ function main() {
     console.error(`[*] report written to ${args.output}`);
   } else {
     console.log(report);
+  }
+
+  if (args.failOn) {
+    const threshold = SEVERITY_ORDER[args.failOn];
+    return findings.some((f) => SEVERITY_ORDER[f.severity] <= threshold) ? 1 : 0;
   }
   return findings.length ? 1 : 0;
 }
