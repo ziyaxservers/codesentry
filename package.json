@@ -1,0 +1,36 @@
+{
+  "name": "codesentry",
+  "version": "1.0.0",
+  "description": "Static security scanner for JS/TS codebases: flags dangerous patterns before they ship.",
+  "type": "module",
+  "bin": {
+    "codesentry": "dist/cli.js"
+  },
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "start": "node dist/cli.js",
+    "test": "node --test dist/*.test.js",
+    "prepublishOnly": "npm run build"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "keywords": [
+    "security",
+    "sast",
+    "static-analysis",
+    "scanner",
+    "javascript",
+    "typescript"
+  ],
+  "license": "MIT",
+  "devDependencies": {
+    "typescript": "^5.6.0",
+    "@types/node": "^22.0.0"
+  }
+}
